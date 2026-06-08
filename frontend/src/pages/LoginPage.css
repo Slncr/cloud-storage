@@ -1,0 +1,8 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary) 0%, #2d5a8e 100%);
+  padding: 24px;
+}

@@ -1,0 +1,108 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import require_super_admin
+from app.database import get_db
+from app.schemas.permission import (
+    FilePermissionCreate,
+    FilePermissionResponse,
+    FilePermissionUpdate,
+    FolderPermissionCreate,
+    FolderPermissionResponse,
+    FolderPermissionUpdate,
+)
+from app.services import permission_service
+
+router = APIRouter(prefix="/permissions", tags=["permissions"])
+
+
+@router.get("/folders", response_model=list[FolderPermissionResponse])
+def list_folder_permissions(
+    folder_id: int | None = None,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    return permission_service.list_folder_permissions(db, folder_id)
+
+
+@router.post("/folders", response_model=FolderPermissionResponse, status_code=status.HTTP_201_CREATED)
+def create_folder_permission(
+    data: FolderPermissionCreate,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        return permission_service.create_folder_permission(db, data)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.patch("/folders/{perm_id}", response_model=FolderPermissionResponse)
+def update_folder_permission(
+    perm_id: int,
+    data: FolderPermissionUpdate,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        return permission_service.update_folder_permission(db, perm_id, data)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.delete("/folders/{perm_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_folder_permission(
+    perm_id: int,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        permission_service.delete_folder_permission(db, perm_id)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/files", response_model=list[FilePermissionResponse])
+def list_file_permissions(
+    file_id: int | None = None,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    return permission_service.list_file_permissions(db, file_id)
+
+
+@router.post("/files", response_model=FilePermissionResponse, status_code=status.HTTP_201_CREATED)
+def create_file_permission(
+    data: FilePermissionCreate,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        return permission_service.create_file_permission(db, data)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.patch("/files/{perm_id}", response_model=FilePermissionResponse)
+def update_file_permission(
+    perm_id: int,
+    data: FilePermissionUpdate,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        return permission_service.update_file_permission(db, perm_id, data)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.delete("/files/{perm_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_file_permission(
+    perm_id: int,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        permission_service.delete_file_permission(db, perm_id)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

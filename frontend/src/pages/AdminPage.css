@@ -1,0 +1,73 @@
+.admin-page__title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.admin-page__section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.admin-page__toolbar {
+  margin-bottom: 16px;
+}
+
+.admin-page__folders {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: start;
+}
+
+.admin-page__folder-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-page__permissions {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+}
+
+.admin-page__perm-sidebar h3 {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+.admin-page__perm-files {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-page__perm-file {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--color-text);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-page__perm-file:hover {
+  background: var(--color-bg);
+}
+
+.admin-page__perm-file--active {
+  background: rgba(30, 58, 95, 0.1);
+  color: var(--color-primary);
+  font-weight: 500;
+}

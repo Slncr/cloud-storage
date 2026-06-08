@@ -1,0 +1,52 @@
+.folder-tree {
+  font-size: 14px;
+}
+
+.folder-tree__empty {
+  color: var(--color-text-muted);
+  padding: 16px;
+  text-align: center;
+}
+
+.folder-tree__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  user-select: none;
+}
+
+.folder-tree__item:hover {
+  background: var(--color-bg);
+}
+
+.folder-tree__item--selected {
+  background: rgba(30, 58, 95, 0.1);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.folder-tree__toggle {
+  background: none;
+  border: none;
+  width: 16px;
+  font-size: 10px;
+  color: var(--color-text-muted);
+  padding: 0;
+}
+
+.folder-tree__toggle-placeholder {
+  width: 16px;
+}
+
+.folder-tree__icon {
+  font-size: 14px;
+}
+
+.folder-tree__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

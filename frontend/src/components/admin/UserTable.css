@@ -1,0 +1,41 @@
+.user-table {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.user-table__header,
+.user-table__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 120px 100px 180px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.user-table__header {
+  background: var(--color-bg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.user-table__row {
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.user-table__active { color: var(--color-success); }
+.user-table__inactive { color: var(--color-danger); }
+
+.user-table__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.user-table__empty {
+  color: var(--color-text-muted);
+  padding: 24px;
+  text-align: center;
+}

@@ -1,0 +1,57 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 56px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.header a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.header a:hover {
+  opacity: 0.85;
+}
+
+.header__brand a {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.header__nav {
+  display: flex;
+  gap: 20px;
+  flex: 1;
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header__username {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.3;
+}
+
+.header__role {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.header__user .btn--ghost {
+  color: rgba(255, 255, 255, 0.8);
+}
+.header__user .btn--ghost:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}

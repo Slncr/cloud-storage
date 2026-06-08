@@ -1,3 +1,4 @@
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -8,8 +9,27 @@ from app.models.user import User, UserRole
 settings = get_settings()
 
 
-def init_database() -> None:
+def _migrate_schema() -> None:
     Base.metadata.create_all(bind=engine)
+
+    inspector = inspect(engine)
+    if "folders" not in inspector.get_table_names():
+        return
+
+    columns = {col["name"] for col in inspector.get_columns("folders")}
+    if "icon" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE folders ADD COLUMN IF NOT EXISTS icon VARCHAR(32) DEFAULT 'folder'"))
+
+    if "users" in inspector.get_table_names():
+        user_columns = {col["name"] for col in inspector.get_columns("users")}
+        if "last_seen_at" not in user_columns:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ"))
+
+
+def init_database() -> None:
+    _migrate_schema()
 
 
 def ensure_super_admin(db: Session) -> None:

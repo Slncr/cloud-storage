@@ -1,0 +1,86 @@
+.activity-log__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.activity-log__filter {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.activity-log__filter:hover {
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.activity-log__filter--active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.activity-log__table {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.activity-log__header,
+.activity-log__row {
+  display: grid;
+  grid-template-columns: 150px 120px 110px 1fr 120px;
+  gap: 10px;
+  padding: 10px 14px;
+  align-items: center;
+}
+
+.activity-log__header {
+  background: var(--color-bg);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.activity-log__row {
+  border-top: 1px solid var(--color-border-light);
+  font-size: 13px;
+}
+
+.activity-log__row:hover {
+  background: #fafbfc;
+}
+
+.activity-log__time,
+.activity-log__ip {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.activity-log__resource {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-log__action--login { color: var(--color-success); }
+.activity-log__action--login_failed { color: var(--color-danger); }
+.activity-log__action--file_preview { color: var(--color-primary); }
+.activity-log__action--file_download { color: #805ad5; }
+.activity-log__action--file_upload { color: #c05621; }
+
+.activity-log__loading,
+.activity-log__empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

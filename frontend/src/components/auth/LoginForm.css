@@ -1,10 +1,21 @@
 .login-form {
   width: 100%;
-  max-width: 400px;
-  padding: 40px;
+  max-width: 420px;
+  padding: 40px 36px;
   background: var(--color-surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.login-form__brand {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-form__logo {
+  height: 56px;
+  width: auto;
+  margin-bottom: 16px;
 }
 
 .login-form__title {
@@ -17,13 +28,12 @@
 .login-form__subtitle {
   font-size: 14px;
   color: var(--color-text-muted);
-  margin-bottom: 24px;
 }
 
 .login-form__field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   margin-bottom: 16px;
 }
 
@@ -34,16 +44,21 @@
 }
 
 .login-form__field input {
-  padding: 10px 12px;
+  padding: 11px 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   font-size: 14px;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .login-form__field input:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.login-form__field input::placeholder {
+  color: var(--color-text-light);
 }
 
 .login-form__submit {

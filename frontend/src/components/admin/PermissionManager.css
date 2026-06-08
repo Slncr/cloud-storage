@@ -1,55 +1,181 @@
-.permission-manager h3 {
-  font-size: 15px;
-  margin-bottom: 12px;
-}
-
-.permission-manager__form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 16px;
-  padding: 12px;
-  background: var(--color-bg);
-  border-radius: var(--radius);
-}
-
-.permission-manager__form select {
-  padding: 6px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-size: 13px;
-}
-
-.permission-manager__form label {
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.permission-manager__list {
+.restriction-manager {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 16px;
 }
 
-.permission-manager__item {
+.restriction-manager--empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--color-text-muted);
+}
+
+.restriction-manager__empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  margin-bottom: 16px;
+}
+
+.restriction-manager__loading {
+  padding: 24px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.restriction-manager__header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.restriction-manager__desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.restriction-manager__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.restriction-manager__toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.permission-manager__flags {
-  flex: 1;
+.restriction-manager__toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.restriction-manager__capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fafbfc;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+}
+
+.restriction-manager__capabilities-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-right: 4px;
+}
+
+.restriction-manager__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.restriction-manager__users {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.restriction-manager__users-label {
+  display: block;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.restriction-manager__user-row {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border-light);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.restriction-manager__user-row:last-child {
+  border-bottom: none;
+}
+
+.restriction-manager__user-row:hover {
+  background: #fafbfc;
+}
+
+.restriction-manager__user-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.restriction-manager__user-role {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  padding: 2px 8px;
+  background: var(--color-bg);
+  border-radius: 20px;
+}
+
+.restriction-manager__hint {
+  padding: 16px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
-.permission-manager__hint {
-  color: var(--color-text-muted);
+.restriction-manager__open-access {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-success-soft);
+  border: 1px solid #c6f6d5;
+  border-radius: var(--radius);
+}
+
+.restriction-manager__open-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
+  flex-shrink: 0;
+}
+
+.restriction-manager__open-access strong {
+  display: block;
+  font-size: 14px;
+  color: var(--color-success);
+  margin-bottom: 2px;
+}
+
+.restriction-manager__open-access p {
+  font-size: 13px;
+  color: var(--color-text-muted);
 }

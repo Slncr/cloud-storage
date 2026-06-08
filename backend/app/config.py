@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     upload_dir: str = "/app/uploads"
     preview_cache_dir: str = "/app/preview_cache"
     preview_convert_timeout: int = 120
+    online_timeout_minutes: int = 5
 
     @property
     def allowed_extensions_set(self) -> set[str]:

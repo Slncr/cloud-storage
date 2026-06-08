@@ -1,13 +1,14 @@
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File as FastAPIFile, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File as FastAPIFile, HTTPException, Request, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, require_super_admin
 from app.database import get_db
+from app.models.activity_log import ActivityAction
 from app.schemas.file import FileResponse as FileSchema, FileUploadResponse
-from app.services import file_service, preview_service
+from app.services import audit_service, file_service, preview_service
 
 router = APIRouter(prefix="/files", tags=["files"])
 
@@ -22,6 +23,7 @@ def list_files(folder_id: int, db: Session = Depends(get_db), current_user=Depen
 
 @router.post("/upload/{folder_id}", response_model=FileUploadResponse, status_code=status.HTTP_201_CREATED)
 async def upload_file(
+    request: Request,
     folder_id: int,
     file: UploadFile = FastAPIFile(...),
     db: Session = Depends(get_db),
@@ -29,15 +31,38 @@ async def upload_file(
 ):
     try:
         record = await file_service.upload_file(db, folder_id, file, current_user)
+        audit_service.log_activity(
+            db,
+            ActivityAction.FILE_UPLOAD,
+            user=current_user,
+            resource_type="file",
+            resource_id=record.id,
+            resource_name=record.original_filename,
+            request=request,
+        )
         return FileUploadResponse(file=record)
     except file_service.FileServiceError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.get("/{file_id}/download")
-def download_file(file_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+def download_file(
+    request: Request,
+    file_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
     try:
         record = file_service.get_file_for_download(db, file_id, current_user)
+        audit_service.log_activity(
+            db,
+            ActivityAction.FILE_DOWNLOAD,
+            user=current_user,
+            resource_type="file",
+            resource_id=record.id,
+            resource_name=record.original_filename,
+            request=request,
+        )
         return FileResponse(
             path=record.storage_path,
             filename=record.original_filename,
@@ -49,9 +74,23 @@ def download_file(file_id: int, db: Session = Depends(get_db), current_user=Depe
 
 
 @router.get("/{file_id}/preview")
-def preview_file(file_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+def preview_file(
+    request: Request,
+    file_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
     try:
         record = file_service.get_file_for_preview(db, file_id, current_user)
+        audit_service.log_activity(
+            db,
+            ActivityAction.FILE_PREVIEW,
+            user=current_user,
+            resource_type="file",
+            resource_id=record.id,
+            resource_name=record.original_filename,
+            request=request,
+        )
         preview_path, media_type = preview_service.resolve_preview(record)
         preview_name = (
             f"{Path(record.original_filename).stem}.pdf"

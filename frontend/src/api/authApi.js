@@ -13,6 +13,16 @@ export async function getMe() {
   return request('/auth/me');
 }
 
-export function logout() {
-  clearTokens();
+export async function sendHeartbeat() {
+  return request('/auth/heartbeat', { method: 'POST' });
+}
+
+export async function logout() {
+  try {
+    await request('/auth/logout', { method: 'POST' });
+  } catch {
+    // Clear local session even if the server is unreachable.
+  } finally {
+    clearTokens();
+  }
 }

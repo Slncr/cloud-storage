@@ -30,6 +30,18 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [loadUser]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+
+    const sendHeartbeat = () => {
+      authApi.sendHeartbeat().catch(() => {});
+    };
+
+    sendHeartbeat();
+    const intervalId = setInterval(sendHeartbeat, 60_000);
+    return () => clearInterval(intervalId);
+  }, [user]);
+
   const login = useCallback(async (username, password) => {
     await authApi.login(username, password);
     const me = await authApi.getMe();
@@ -37,8 +49,8 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
-  const logout = useCallback(() => {
-    authApi.logout();
+  const logout = useCallback(async () => {
+    await authApi.logout();
     setUser(null);
   }, []);
 

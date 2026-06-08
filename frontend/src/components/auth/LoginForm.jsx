@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Button from '../common/Button';
 import Alert from '../common/Alert';
+import logo from '../layout/Primary Logo.png';
 import './LoginForm.css';
 
 export default function LoginForm({ onSubmit }) {
@@ -24,8 +25,11 @@ export default function LoginForm({ onSubmit }) {
 
   return (
     <form className="login-form" onSubmit={handleSubmit}>
-      <h1 className="login-form__title">Вход в систему</h1>
-      <p className="login-form__subtitle">Облачное хранилище юридических документов</p>
+      <div className="login-form__brand">
+        <img src={logo} alt="Логотип" className="login-form__logo" />
+        <h1 className="login-form__title">Юридические документы</h1>
+        <p className="login-form__subtitle">Безопасное облачное хранилище</p>
+      </div>
 
       <Alert type="error" message={error} onClose={() => setError('')} />
 
@@ -36,6 +40,7 @@ export default function LoginForm({ onSubmit }) {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           autoComplete="username"
+          placeholder="Введите логин"
           required
         />
       </label>
@@ -47,12 +52,13 @@ export default function LoginForm({ onSubmit }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
+          placeholder="Введите пароль"
           required
         />
       </label>
 
       <Button type="submit" size="lg" disabled={loading} className="login-form__submit">
-        {loading ? 'Вход...' : 'Войти'}
+        {loading ? 'Вход...' : 'Войти в систему'}
       </Button>
     </form>
   );

@@ -1,13 +1,20 @@
-.admin-page__title {
+.admin-page__intro {
+  margin-bottom: 20px;
+}
+
+.admin-page__intro h1 {
   font-size: 24px;
   font-weight: 700;
-  margin-bottom: 8px;
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+.admin-page__intro p {
+  font-size: 14px;
+  color: var(--color-text-muted);
 }
 
 .admin-page__section {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
   padding: 20px;
 }
 
@@ -32,12 +39,30 @@
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 24px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-page__perm-sidebar {
+  padding: 20px;
+  border-right: 1px solid var(--color-border);
+  background: #fafbfc;
 }
 
 .admin-page__perm-sidebar h3 {
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--color-text-muted);
-  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.admin-page__perm-hint {
+  font-size: 12px;
+  color: var(--color-text-light);
+  margin-bottom: 12px;
+  line-height: 1.4;
 }
 
 .admin-page__perm-files {
@@ -50,10 +75,10 @@
   display: block;
   width: 100%;
   text-align: left;
-  padding: 6px 8px;
+  padding: 7px 8px;
   background: none;
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   font-size: 13px;
   color: var(--color-text);
   cursor: pointer;
@@ -63,11 +88,15 @@
 }
 
 .admin-page__perm-file:hover {
-  background: var(--color-bg);
+  background: var(--color-border-light);
 }
 
 .admin-page__perm-file--active {
-  background: rgba(30, 58, 95, 0.1);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: 500;
+}
+
+.admin-page__permissions .restriction-manager {
+  padding: 20px;
 }

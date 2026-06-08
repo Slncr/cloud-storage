@@ -8,13 +8,16 @@ export default function FileListItem({ file, onPreview, onDownload, onDelete, ca
 
   return (
     <div className="file-list__row">
-      <span
-        className={`file-list__name ${previewable ? 'file-list__name--clickable' : ''}`}
-        title={file.original_filename}
+      <div
+        className={`file-list__name-cell ${previewable ? 'file-list__name-cell--clickable' : ''}`}
         onClick={previewable ? () => onPreview(file) : undefined}
+        onDoubleClick={previewable ? () => onPreview(file) : undefined}
       >
-        📄 {file.name}
-      </span>
+        <span className="file-list__file-icon" />
+        <span className="file-list__name" title={file.original_filename}>
+          {file.name}
+        </span>
+      </div>
       <span className="file-list__size">{formatFileSize(file.size)}</span>
       <span className="file-list__date">{formatDate(file.created_at)}</span>
       <span className="file-list__actions">

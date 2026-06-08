@@ -1,0 +1,40 @@
+.folder-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  position: relative;
+  border-radius: 3px;
+}
+
+.folder-icon--sm { width: 14px; height: 12px; }
+.folder-icon--md { width: 18px; height: 15px; }
+.folder-icon--lg { width: 24px; height: 20px; }
+
+.folder-icon--folder { background: linear-gradient(180deg, #f6d365, #e6b422); }
+.folder-icon--legal { background: linear-gradient(180deg, #90cdf4, #3182ce); }
+.folder-icon--contract { background: linear-gradient(180deg, #c6f6d5, #38a169); }
+.folder-icon--document { background: linear-gradient(180deg, #e9d8fd, #805ad5); }
+.folder-icon--archive { background: linear-gradient(180deg, #fed7d7, #c53030); }
+.folder-icon--court { background: linear-gradient(180deg, #feebc8, #c05621); }
+.folder-icon--building { background: linear-gradient(180deg, #bee3f8, #2b6cb0); }
+.folder-icon--lock { background: linear-gradient(180deg, #e2e8f0, #4a5568); }
+
+.folder-icon::before {
+  content: '';
+  position: absolute;
+  top: -35%;
+  left: 0;
+  width: 45%;
+  height: 40%;
+  border-radius: 2px 2px 0 0;
+  background: inherit;
+  filter: brightness(1.05);
+}
+
+.folder-icon--folder::before { background: #f6d365; }
+.folder-icon--legal::before { background: #90cdf4; }
+.folder-icon--contract::before { background: #c6f6d5; }
+.folder-icon--document::before { background: #e9d8fd; }
+.folder-icon--archive::before { background: #fed7d7; }
+.folder-icon--court::before { background: #feebc8; }
+.folder-icon--building::before { background: #bee3f8; }
+.folder-icon--lock::before { background: #e2e8f0; }

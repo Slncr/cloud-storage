@@ -13,7 +13,13 @@ router = APIRouter(prefix="/folders", tags=["folders"])
 @router.get("/tree", response_model=list[FolderTreeNode])
 def get_folder_tree(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     folders = folder_service.list_accessible_folders(db, current_user)
-    return folder_service.build_folder_tree(folders)
+    favorite_ids = folder_service.get_user_favorite_ids(db, current_user.id)
+    return folder_service.build_folder_tree(folders, favorite_ids)
+
+
+@router.get("/favorites", response_model=list[FolderResponse])
+def get_favorites(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    return folder_service.list_favorite_folders(db, current_user)
 
 
 @router.get("/{folder_id}", response_model=FolderResponse)
@@ -59,5 +65,30 @@ def delete_folder(
 ):
     try:
         folder_service.delete_folder(db, folder_id)
+    except folder_service.FolderServiceError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.post("/{folder_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
+def add_favorite(
+    folder_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    try:
+        folder_service.add_favorite(db, current_user, folder_id)
+    except folder_service.FolderServiceError as e:
+        status_code = status.HTTP_404_NOT_FOUND if "not found" in str(e).lower() else status.HTTP_403_FORBIDDEN
+        raise HTTPException(status_code=status_code, detail=str(e))
+
+
+@router.delete("/{folder_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
+def remove_favorite(
+    folder_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    try:
+        folder_service.remove_favorite(db, current_user, folder_id)
     except folder_service.FolderServiceError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

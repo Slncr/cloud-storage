@@ -6,8 +6,8 @@
 
 .page-layout__content {
   flex: 1;
-  padding: 24px;
-  max-width: 1400px;
+  padding: 24px 28px;
+  max-width: 1440px;
   width: 100%;
   margin: 0 auto;
 }

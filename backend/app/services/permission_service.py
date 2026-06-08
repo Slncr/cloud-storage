@@ -139,3 +139,74 @@ def delete_file_permission(db: Session, perm_id: int) -> None:
         raise PermissionServiceError("Permission not found")
     db.delete(perm)
     db.commit()
+
+
+def sync_folder_allowlist(db: Session, folder_id: int, enabled: bool, users: list) -> list[FolderPermission]:
+    folder = db.query(Folder).filter(Folder.id == folder_id).first()
+    if not folder:
+        raise PermissionServiceError("Folder not found")
+
+    db.query(FolderPermission).filter(FolderPermission.folder_id == folder_id).delete()
+
+    if not enabled:
+        db.commit()
+        return []
+
+    if not users:
+        raise PermissionServiceError("Select at least one allowed user")
+
+    created = []
+    for entry in users:
+        user = db.query(User).filter(User.id == entry.user_id).first()
+        if not user:
+            raise PermissionServiceError(f"User {entry.user_id} not found")
+
+        perm = FolderPermission(
+            user_id=entry.user_id,
+            folder_id=folder_id,
+            can_read=entry.can_read,
+            can_write=entry.can_write,
+            can_download=entry.can_download,
+        )
+        db.add(perm)
+        created.append(perm)
+
+    db.commit()
+    for perm in created:
+        db.refresh(perm)
+    return created
+
+
+def sync_file_allowlist(db: Session, file_id: int, enabled: bool, users: list) -> list[FilePermission]:
+    file_record = db.query(File).filter(File.id == file_id).first()
+    if not file_record:
+        raise PermissionServiceError("File not found")
+
+    db.query(FilePermission).filter(FilePermission.file_id == file_id).delete()
+
+    if not enabled:
+        db.commit()
+        return []
+
+    if not users:
+        raise PermissionServiceError("Select at least one allowed user")
+
+    created = []
+    for entry in users:
+        user = db.query(User).filter(User.id == entry.user_id).first()
+        if not user:
+            raise PermissionServiceError(f"User {entry.user_id} not found")
+
+        perm = FilePermission(
+            user_id=entry.user_id,
+            file_id=file_id,
+            can_read=entry.can_read,
+            can_download=entry.can_download,
+        )
+        db.add(perm)
+        created.append(perm)
+
+    db.commit()
+    for perm in created:
+        db.refresh(perm)
+    return created

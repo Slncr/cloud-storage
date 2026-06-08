@@ -4,9 +4,11 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import require_super_admin
 from app.database import get_db
 from app.schemas.permission import (
+    FileAllowlistSync,
     FilePermissionCreate,
     FilePermissionResponse,
     FilePermissionUpdate,
+    FolderAllowlistSync,
     FolderPermissionCreate,
     FolderPermissionResponse,
     FolderPermissionUpdate,
@@ -106,3 +108,29 @@ def delete_file_permission(
         permission_service.delete_file_permission(db, perm_id)
     except permission_service.PermissionServiceError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.put("/folders/{folder_id}/allowlist", response_model=list[FolderPermissionResponse])
+def sync_folder_allowlist(
+    folder_id: int,
+    data: FolderAllowlistSync,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        return permission_service.sync_folder_allowlist(db, folder_id, data.enabled, data.users)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.put("/files/{file_id}/allowlist", response_model=list[FilePermissionResponse])
+def sync_file_allowlist(
+    file_id: int,
+    data: FileAllowlistSync,
+    db: Session = Depends(get_db),
+    _: object = Depends(require_super_admin),
+):
+    try:
+        return permission_service.sync_file_allowlist(db, file_id, data.enabled, data.users)
+    except permission_service.PermissionServiceError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

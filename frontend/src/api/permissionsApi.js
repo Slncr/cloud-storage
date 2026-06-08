@@ -45,3 +45,17 @@ export function updateFilePermission(permId, data) {
 export function deleteFilePermission(permId) {
   return request(`/permissions/files/${permId}`, { method: 'DELETE' });
 }
+
+export function syncFolderAllowlist(folderId, data) {
+  return request(`/permissions/folders/${folderId}/allowlist`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export function syncFileAllowlist(fileId, data) {
+  return request(`/permissions/files/${fileId}/allowlist`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}

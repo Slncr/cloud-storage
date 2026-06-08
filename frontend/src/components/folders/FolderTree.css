@@ -1,52 +1,94 @@
 .folder-tree {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .folder-tree__empty {
   color: var(--color-text-muted);
-  padding: 16px;
+  padding: 20px 12px;
   text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .folder-tree__item {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-  border-radius: var(--radius);
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   user-select: none;
+  transition: background var(--transition);
 }
 
 .folder-tree__item:hover {
-  background: var(--color-bg);
+  background: var(--color-border-light);
 }
 
 .folder-tree__item--selected {
-  background: rgba(30, 58, 95, 0.1);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .folder-tree__toggle {
   background: none;
   border: none;
-  width: 16px;
-  font-size: 10px;
-  color: var(--color-text-muted);
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
+  flex-shrink: 0;
+}
+
+.folder-tree__chevron {
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid var(--color-text-muted);
+  transition: transform var(--transition);
+}
+
+.folder-tree__chevron--open {
+  transform: rotate(90deg);
 }
 
 .folder-tree__toggle-placeholder {
-  width: 16px;
-}
-
-.folder-tree__icon {
-  font-size: 14px;
+  width: 18px;
+  flex-shrink: 0;
 }
 
 .folder-tree__name {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.folder-tree__star {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--color-text-light);
+  padding: 0 2px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--transition), color var(--transition);
+}
+
+.folder-tree__item:hover .folder-tree__star,
+.folder-tree__star--active {
+  opacity: 1;
+}
+
+.folder-tree__star--active {
+  color: #e6b422;
+}
+
+.folder-tree__star:hover {
+  color: #d69e2e;
 }

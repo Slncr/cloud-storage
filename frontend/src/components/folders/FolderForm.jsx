@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import Button from '../common/Button';
+import FolderTreeSelect from './FolderTreeSelect';
+import IconPicker from './IconPicker';
 import './FolderForm.css';
 
-export default function FolderForm({ initial, folders, onSubmit, onCancel }) {
+export default function FolderForm({ initial, tree, onSubmit, onCancel }) {
   const [name, setName] = useState(initial?.name || '');
   const [description, setDescription] = useState(initial?.description || '');
-  const [parentId, setParentId] = useState(initial?.parent_id ?? '');
+  const [parentId, setParentId] = useState(initial?.parent_id ?? null);
+  const [icon, setIcon] = useState(initial?.icon || 'folder');
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
@@ -15,14 +18,13 @@ export default function FolderForm({ initial, folders, onSubmit, onCancel }) {
       await onSubmit({
         name,
         description: description || null,
-        parent_id: parentId ? Number(parentId) : null,
+        parent_id: parentId,
+        icon,
       });
     } finally {
       setLoading(false);
     }
   }
-
-  const excludeId = initial?.id;
 
   return (
     <form className="folder-form" onSubmit={handleSubmit}>
@@ -41,19 +43,20 @@ export default function FolderForm({ initial, folders, onSubmit, onCancel }) {
         />
       </label>
 
-      <label className="folder-form__field">
+      <div className="folder-form__field">
+        <span>Иконка раздела</span>
+        <IconPicker value={icon} onChange={setIcon} />
+      </div>
+
+      <div className="folder-form__field">
         <span>Родительский раздел</span>
-        <select value={parentId} onChange={(e) => setParentId(e.target.value)}>
-          <option value="">— Корневой уровень —</option>
-          {folders
-            .filter((f) => f.id !== excludeId)
-            .map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-        </select>
-      </label>
+        <FolderTreeSelect
+          tree={tree}
+          value={parentId}
+          excludeId={initial?.id}
+          onChange={setParentId}
+        />
+      </div>
 
       <div className="folder-form__actions">
         <Button type="button" variant="secondary" onClick={onCancel}>

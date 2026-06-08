@@ -46,3 +46,20 @@ class FilePermissionResponse(BaseModel):
     can_download: bool
 
     model_config = {"from_attributes": True}
+
+
+class AllowlistUserEntry(BaseModel):
+    user_id: int
+    can_read: bool = True
+    can_write: bool = False
+    can_download: bool = True
+
+
+class FolderAllowlistSync(BaseModel):
+    enabled: bool
+    users: list[AllowlistUserEntry] = []
+
+
+class FileAllowlistSync(BaseModel):
+    enabled: bool
+    users: list[AllowlistUserEntry] = []

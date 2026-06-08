@@ -32,6 +32,24 @@ def _get_file_permission(db: Session, user_id: int, file_id: int) -> FilePermiss
     )
 
 
+def _folder_is_restricted(db: Session, folder_id: int) -> bool:
+    return (
+        db.query(FolderPermission)
+        .filter(FolderPermission.folder_id == folder_id)
+        .first()
+        is not None
+    )
+
+
+def _file_is_restricted(db: Session, file_id: int) -> bool:
+    return (
+        db.query(FilePermission)
+        .filter(FilePermission.file_id == file_id)
+        .first()
+        is not None
+    )
+
+
 def _get_ancestor_folder_ids(db: Session, folder_id: int) -> list[int]:
     ids = []
     current_id = folder_id
@@ -52,6 +70,16 @@ def _role_allows_action(user: User, action: str) -> bool:
     return False
 
 
+def _apply_folder_allow(perm: FolderPermission, action: str) -> bool:
+    if action == PermissionAction.READ:
+        return perm.can_read
+    if action == PermissionAction.WRITE:
+        return perm.can_write
+    if action == PermissionAction.DOWNLOAD:
+        return perm.can_download
+    return False
+
+
 def _check_folder_chain(db: Session, user: User, folder_id: int, action: str) -> bool:
     if is_super_admin(user):
         return True
@@ -60,17 +88,14 @@ def _check_folder_chain(db: Session, user: User, folder_id: int, action: str) ->
         return False
 
     for ancestor_id in _get_ancestor_folder_ids(db, folder_id):
+        if not _folder_is_restricted(db, ancestor_id):
+            continue
+
         perm = _get_folder_permission(db, user.id, ancestor_id)
-        if perm:
-            if action == PermissionAction.READ and perm.can_read:
-                return True
-            if action == PermissionAction.WRITE and perm.can_write:
-                return True
-            if action == PermissionAction.DOWNLOAD and perm.can_download:
-                return True
+        if not perm or not _apply_folder_allow(perm, action):
             return False
 
-    return False
+    return True
 
 
 def can_read_folder(db: Session, user: User, folder_id: int) -> bool:
@@ -80,7 +105,7 @@ def can_read_folder(db: Session, user: User, folder_id: int) -> bool:
 def can_write_folder(db: Session, user: User, folder_id: int) -> bool:
     if is_super_admin(user):
         return True
-    if user.role not in (UserRole.SUPER_ADMIN, UserRole.UPLOADER):
+    if user.role != UserRole.UPLOADER:
         return False
     return _check_folder_chain(db, user, folder_id, PermissionAction.WRITE)
 
@@ -93,9 +118,9 @@ def can_read_file(db: Session, user: User, file_record: File) -> bool:
     if is_super_admin(user):
         return True
 
-    file_perm = _get_file_permission(db, user.id, file_record.id)
-    if file_perm is not None:
-        return file_perm.can_read
+    if _file_is_restricted(db, file_record.id):
+        file_perm = _get_file_permission(db, user.id, file_record.id)
+        return bool(file_perm and file_perm.can_read)
 
     return can_read_folder(db, user, file_record.folder_id)
 
@@ -104,9 +129,9 @@ def can_download_file(db: Session, user: User, file_record: File) -> bool:
     if is_super_admin(user):
         return True
 
-    file_perm = _get_file_permission(db, user.id, file_record.id)
-    if file_perm is not None:
-        return file_perm.can_download
+    if _file_is_restricted(db, file_record.id):
+        file_perm = _get_file_permission(db, user.id, file_record.id)
+        return bool(file_perm and file_perm.can_download)
 
     return can_download_folder(db, user, file_record.folder_id)
 

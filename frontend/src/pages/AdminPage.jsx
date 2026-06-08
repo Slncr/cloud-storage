@@ -6,22 +6,18 @@ import UserForm from '../components/admin/UserForm';
 import FolderForm from '../components/folders/FolderForm';
 import FolderTree from '../components/folders/FolderTree';
 import PermissionManager from '../components/admin/PermissionManager';
+import ActivityLogTable from '../components/admin/ActivityLogTable';
+import OnlineUsersPanel from '../components/admin/OnlineUsersPanel';
 import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
 import Alert from '../components/common/Alert';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { flattenTree } from '../utils/folderTree';
 import * as usersApi from '../api/usersApi';
 import * as foldersApi from '../api/foldersApi';
 import * as filesApi from '../api/filesApi';
+import * as auditApi from '../api/auditApi';
 import './AdminPage.css';
-
-function flattenTree(nodes, result = []) {
-  for (const node of nodes) {
-    result.push({ id: node.id, name: node.name, parent_id: node.parent_id });
-    if (node.children?.length) flattenTree(node.children, result);
-  }
-  return result;
-}
 
 export default function AdminPage() {
   const [tab, setTab] = useState('users');
@@ -33,9 +29,13 @@ export default function AdminPage() {
 
   const [userModal, setUserModal] = useState(null);
   const [folderModal, setFolderModal] = useState(null);
-  const [permTarget, setPermTarget] = useState({ type: 'folder', id: null });
+  const [permTarget, setPermTarget] = useState({ type: 'folder', id: null, name: '' });
   const [permFolderFiles, setPermFolderFiles] = useState([]);
   const [permFolderId, setPermFolderId] = useState(null);
+  const [activityLogs, setActivityLogs] = useState([]);
+  const [onlineUsers, setOnlineUsers] = useState([]);
+  const [actionFilter, setActionFilter] = useState('');
+  const [auditLoading, setAuditLoading] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -57,6 +57,37 @@ export default function AdminPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const loadAuditData = useCallback(async (filter = actionFilter) => {
+    setAuditLoading(true);
+    try {
+      const [logs, online] = await Promise.all([
+        auditApi.fetchActivityLogs({ limit: 200, action: filter || undefined }),
+        auditApi.fetchOnlineUsers(),
+      ]);
+      setActivityLogs(logs);
+      setOnlineUsers(online);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAuditLoading(false);
+    }
+  }, [actionFilter]);
+
+  useEffect(() => {
+    if (tab !== 'audit') return undefined;
+
+    loadAuditData();
+    const intervalId = setInterval(() => {
+      auditApi.fetchOnlineUsers().then(setOnlineUsers).catch(() => {});
+    }, 30_000);
+    return () => clearInterval(intervalId);
+  }, [tab, loadAuditData]);
+
+  function handleActionFilterChange(filter) {
+    setActionFilter(filter);
+    loadAuditData(filter);
+  }
 
   async function handleCreateUser(data) {
     await usersApi.createUser(data);
@@ -102,21 +133,33 @@ export default function AdminPage() {
     }
   }
 
+  async function handleSelectPermFolder(folder) {
+    setPermFolderId(folder.id);
+    setPermTarget({ type: 'folder', id: folder.id, name: folder.name });
+    try {
+      const files = await filesApi.fetchFolderFiles(folder.id);
+      setPermFolderFiles(files);
+    } catch {
+      setPermFolderFiles([]);
+    }
+  }
+
   if (loading) return <LoadingSpinner />;
 
   return (
     <PageLayout>
-      <h1 className="admin-page__title">Администрирование</h1>
+      <div className="admin-page__intro">
+        <h1>Администрирование</h1>
+        <p>Управление пользователями, структурой разделов, ограничениями доступа и журналом активности</p>
+      </div>
       <Alert type="error" message={error} onClose={() => setError('')} />
 
       <AdminTabs active={tab} onChange={setTab} />
 
       {tab === 'users' && (
-        <div className="admin-page__section">
+        <div className="admin-page__section card">
           <div className="admin-page__toolbar">
-            <Button onClick={() => setUserModal({ mode: 'create' })}>
-              + Новый пользователь
-            </Button>
+            <Button onClick={() => setUserModal({ mode: 'create' })}>+ Новый пользователь</Button>
           </div>
           <UserTable
             users={users}
@@ -127,11 +170,9 @@ export default function AdminPage() {
       )}
 
       {tab === 'folders' && (
-        <div className="admin-page__section">
+        <div className="admin-page__section card">
           <div className="admin-page__toolbar">
-            <Button onClick={() => setFolderModal({ mode: 'create' })}>
-              + Новый раздел
-            </Button>
+            <Button onClick={() => setFolderModal({ mode: 'create' })}>+ Новый раздел</Button>
           </div>
           <div className="admin-page__folders">
             <FolderTree
@@ -141,18 +182,10 @@ export default function AdminPage() {
             />
             {folderModal?.mode === 'edit' && (
               <div className="admin-page__folder-actions">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setFolderModal({ mode: 'edit', ...folderModal })}
-                >
+                <Button variant="secondary" size="sm" onClick={() => setFolderModal({ mode: 'edit', ...folderModal })}>
                   Редактировать
                 </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => handleDeleteFolder(folderModal)}
-                >
+                <Button variant="danger" size="sm" onClick={() => handleDeleteFolder(folderModal)}>
                   Удалить
                 </Button>
               </div>
@@ -161,36 +194,40 @@ export default function AdminPage() {
         </div>
       )}
 
+      {tab === 'audit' && (
+        <div className="admin-page__section card">
+          <OnlineUsersPanel users={onlineUsers} loading={auditLoading} />
+          <ActivityLogTable
+            logs={activityLogs}
+            actionFilter={actionFilter}
+            onFilterChange={handleActionFilterChange}
+            loading={auditLoading}
+          />
+        </div>
+      )}
+
       {tab === 'permissions' && (
-        <div className="admin-page__section admin-page__permissions">
+        <div className="admin-page__section admin-page__permissions card">
           <div className="admin-page__perm-sidebar">
             <h3>Разделы</h3>
+            <p className="admin-page__perm-hint">Выберите раздел или файл для настройки ограничений</p>
             <FolderTree
               tree={tree}
               selectedId={permFolderId}
-              onSelect={async (folder) => {
-                setPermFolderId(folder.id);
-                setPermTarget({ type: 'folder', id: folder.id });
-                try {
-                  const files = await filesApi.fetchFolderFiles(folder.id);
-                  setPermFolderFiles(files);
-                } catch {
-                  setPermFolderFiles([]);
-                }
-              }}
+              onSelect={handleSelectPermFolder}
+              onOpen={handleSelectPermFolder}
             />
             {permFolderFiles.length > 0 && (
               <div className="admin-page__perm-files">
-                <h3>Файлы раздела</h3>
+                <h3>Файлы</h3>
                 {permFolderFiles.map((file) => (
                   <button
                     key={file.id}
+                    type="button"
                     className={`admin-page__perm-file ${
-                      permTarget.type === 'file' && permTarget.id === file.id
-                        ? 'admin-page__perm-file--active'
-                        : ''
+                      permTarget.type === 'file' && permTarget.id === file.id ? 'admin-page__perm-file--active' : ''
                     }`}
-                    onClick={() => setPermTarget({ type: 'file', id: file.id })}
+                    onClick={() => setPermTarget({ type: 'file', id: file.id, name: file.name })}
                   >
                     {file.name}
                   </button>
@@ -200,9 +237,9 @@ export default function AdminPage() {
           </div>
           <PermissionManager
             users={users}
-            folders={flatFolders}
             targetType={permTarget.type}
             targetId={permTarget.id}
+            targetName={permTarget.name}
           />
         </div>
       )}
@@ -227,7 +264,7 @@ export default function AdminPage() {
         >
           <FolderForm
             initial={folderModal.mode === 'edit' ? folderModal : null}
-            folders={flatFolders}
+            tree={tree}
             onSubmit={folderModal.mode === 'create' ? handleCreateFolder : handleUpdateFolder}
             onCancel={() => setFolderModal(null)}
           />

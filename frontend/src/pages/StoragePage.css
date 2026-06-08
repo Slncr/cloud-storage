@@ -1,54 +1,173 @@
 .storage-page {
   display: grid;
   grid-template-columns: 280px 1fr;
-  gap: 24px;
-  min-height: calc(100vh - 104px);
+  gap: 20px;
+  min-height: calc(100vh - var(--header-height) - 48px);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .storage-page__sidebar {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
   padding: 16px;
   overflow-y: auto;
-  max-height: calc(100vh - 104px);
+  max-height: calc(100vh - var(--header-height) - 48px);
+}
+
+.storage-page__sidebar-header {
+  margin-bottom: 10px;
 }
 
 .storage-page__sidebar h2 {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  margin-bottom: 12px;
+  letter-spacing: 0.04em;
 }
 
-.storage-page__content {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 24px;
+.storage-page__root-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: none;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background var(--transition);
 }
 
-.storage-page__header {
-  margin-bottom: 20px;
+.storage-page__root-btn:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
-.storage-page__header h2 {
-  font-size: 20px;
+.storage-page__favorites {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.storage-page__favorites h3 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.storage-page__favorite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.storage-page__favorite:hover {
+  background: var(--color-border-light);
+}
+
+.storage-page__favorite--active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-weight: 600;
 }
 
-.storage-page__description {
-  color: var(--color-text-muted);
-  font-size: 14px;
-  margin-top: 4px;
+.storage-page__favorite span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.storage-page__placeholder {
+.storage-page__content {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.storage-page__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.storage-page__nav-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.storage-page__nav-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 16px;
+  color: var(--color-text);
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 300px;
+}
+
+.storage-page__nav-btn:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.storage-page__nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.storage-page__breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+  gap: 2px;
+}
+
+.storage-page__breadcrumb button {
+  background: none;
+  border: none;
+  color: var(--color-primary-light);
+  font-size: 13px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.storage-page__breadcrumb button:hover {
+  background: var(--color-primary-soft);
+}
+
+.storage-page__breadcrumb-sep {
+  color: var(--color-text-light);
+  margin: 0 2px;
+}
+
+.storage-page__description {
+  font-size: 13px;
   color: var(--color-text-muted);
+  padding: 0 4px;
 }

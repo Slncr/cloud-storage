@@ -3,13 +3,17 @@ import './FileList.css';
 
 export default function FileList({ files, onPreview, onDownload, onDelete, canDelete }) {
   if (!files || files.length === 0) {
-    return <p className="file-list__empty">В этом разделе нет файлов</p>;
+    return (
+      <div className="file-list__empty">
+        <p>В этом разделе пока нет документов</p>
+      </div>
+    );
   }
 
   return (
     <div className="file-list">
       <div className="file-list__header">
-        <span>Имя</span>
+        <span>Документ</span>
         <span>Размер</span>
         <span>Дата</span>
         <span>Действия</span>

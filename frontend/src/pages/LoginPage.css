@@ -3,6 +3,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-primary) 0%, #2d5a8e 100%);
+  background: linear-gradient(160deg, #1a365d 0%, #2c5282 50%, #1a365d 100%);
   padding: 24px;
 }

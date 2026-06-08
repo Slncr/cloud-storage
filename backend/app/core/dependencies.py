@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.security import TOKEN_TYPE_ACCESS, decode_token
 from app.database import get_db
 from app.models.user import User, UserRole
+from app.services import audit_service
 
 security_scheme = HTTPBearer()
 
@@ -22,6 +23,7 @@ def get_current_user(
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
 
+    audit_service.touch_user_activity(db, user)
     return user
 
 

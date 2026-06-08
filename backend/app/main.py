@@ -8,7 +8,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import get_settings
 from app.database import SessionLocal
-from app.routers import auth, files, folders, permissions, users
+from app.routers import audit, auth, files, folders, permissions, users
 from app.services.bootstrap import ensure_super_admin, init_database
 
 settings = get_settings()
@@ -51,6 +51,7 @@ app.include_router(users.router, prefix="/api")
 app.include_router(folders.router, prefix="/api")
 app.include_router(files.router, prefix="/api")
 app.include_router(permissions.router, prefix="/api")
+app.include_router(audit.router, prefix="/api")
 
 
 @app.get("/api/health")

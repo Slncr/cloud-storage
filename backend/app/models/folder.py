@@ -13,6 +13,7 @@ class Folder(Base):
     name: Mapped[str] = mapped_column(String(255))
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("folders.id", ondelete="CASCADE"), nullable=True)
+    icon: Mapped[str] = mapped_column(String(32), default="folder")
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -20,3 +21,4 @@ class Folder(Base):
     children = relationship("Folder", back_populates="parent", cascade="all, delete-orphan")
     files = relationship("File", back_populates="folder", cascade="all, delete-orphan")
     permissions = relationship("FolderPermission", back_populates="folder", cascade="all, delete-orphan")
+    favorites = relationship("FolderFavorite", back_populates="folder", cascade="all, delete-orphan")

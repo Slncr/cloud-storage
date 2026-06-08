@@ -21,3 +21,15 @@ export function updateFolder(folderId, folderData) {
 export function deleteFolder(folderId) {
   return request(`/folders/${folderId}`, { method: 'DELETE' });
 }
+
+export function fetchFavorites() {
+  return request('/folders/favorites');
+}
+
+export function addFavorite(folderId) {
+  return request(`/folders/${folderId}/favorite`, { method: 'POST' });
+}
+
+export function removeFavorite(folderId) {
+  return request(`/folders/${folderId}/favorite`, { method: 'DELETE' });
+}

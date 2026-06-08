@@ -1,25 +1,21 @@
-import { getTokens } from './httpClient';
+import { request } from './httpClient';
 
 const API_BASE = '/api';
 
+const fetchOptions = { credentials: 'include' };
+
 export async function fetchFolderFiles(folderId) {
-  const { access } = getTokens();
-  const res = await fetch(`${API_BASE}/files/folder/${folderId}`, {
-    headers: { Authorization: `Bearer ${access}` },
-  });
-  if (!res.ok) throw new Error('Failed to fetch files');
-  return res.json();
+  return request(`/files/folder/${folderId}`);
 }
 
 export async function uploadFile(folderId, file) {
-  const { access } = getTokens();
   const formData = new FormData();
   formData.append('file', file);
 
   const res = await fetch(`${API_BASE}/files/upload/${folderId}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${access}` },
     body: formData,
+    ...fetchOptions,
   });
 
   const data = await res.json().catch(() => ({}));
@@ -36,10 +32,7 @@ export function getPreviewUrl(fileId) {
 }
 
 export async function fetchFileBlob(fileId) {
-  const { access } = getTokens();
-  const res = await fetch(getPreviewUrl(fileId), {
-    headers: { Authorization: `Bearer ${access}` },
-  });
+  const res = await fetch(getPreviewUrl(fileId), fetchOptions);
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.detail || 'Не удалось загрузить файл');
@@ -48,10 +41,7 @@ export async function fetchFileBlob(fileId) {
 }
 
 export async function downloadFile(fileId, filename) {
-  const { access } = getTokens();
-  const res = await fetch(getDownloadUrl(fileId), {
-    headers: { Authorization: `Bearer ${access}` },
-  });
+  const res = await fetch(getDownloadUrl(fileId), fetchOptions);
   if (!res.ok) throw new Error('Download failed');
 
   const blob = await res.blob();
@@ -64,10 +54,5 @@ export async function downloadFile(fileId, filename) {
 }
 
 export async function deleteFile(fileId) {
-  const { access } = getTokens();
-  const res = await fetch(`${API_BASE}/files/${fileId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${access}` },
-  });
-  if (!res.ok) throw new Error('Delete failed');
+  return request(`/files/${fileId}`, { method: 'DELETE' });
 }

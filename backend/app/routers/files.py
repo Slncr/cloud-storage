@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, require_super_admin
+from app.core.rate_limit import limiter
 from app.database import get_db
 from app.models.activity_log import ActivityAction
 from app.schemas.file import FileResponse as FileSchema, FileUploadResponse
@@ -22,6 +23,7 @@ def list_files(folder_id: int, db: Session = Depends(get_db), current_user=Depen
 
 
 @router.post("/upload/{folder_id}", response_model=FileUploadResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/hour")
 async def upload_file(
     request: Request,
     folder_id: int,
@@ -46,6 +48,7 @@ async def upload_file(
 
 
 @router.get("/{file_id}/download")
+@limiter.limit("60/minute")
 def download_file(
     request: Request,
     file_id: int,
@@ -74,6 +77,7 @@ def download_file(
 
 
 @router.get("/{file_id}/preview")
+@limiter.limit("60/minute")
 def preview_file(
     request: Request,
     file_id: int,

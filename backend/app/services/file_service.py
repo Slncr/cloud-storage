@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.services import preview_service
+from app.services.file_validation import FileValidationError, validate_file_content
 from app.core.permissions import can_download_file, can_read_file, can_upload_to_folder, is_super_admin
 from app.models.file import File
 from app.models.folder import Folder
@@ -59,6 +60,11 @@ async def upload_file(db: Session, folder_id: int, upload: UploadFile, user: Use
 
     if len(content) == 0:
         raise FileServiceError("Empty files are not allowed")
+
+    try:
+        validate_file_content(content, safe_name)
+    except FileValidationError as exc:
+        raise FileServiceError(str(exc)) from exc
 
     mime_type = _detect_mime(safe_name)
     storage_name = f"{uuid.uuid4().hex}_{safe_name}"

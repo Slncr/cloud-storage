@@ -29,3 +29,4 @@ class User(Base):
     file_permissions = relationship("FilePermission", back_populates="user", cascade="all, delete-orphan")
     uploaded_files = relationship("File", back_populates="uploader")
     folder_favorites = relationship("FolderFavorite", back_populates="user", cascade="all, delete-orphan")
+    refresh_tokens = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")

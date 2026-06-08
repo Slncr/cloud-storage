@@ -9,6 +9,8 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.config import get_settings
 from app.database import SessionLocal
 from app.routers import audit, auth, files, folders, permissions, users
+from app.core.rate_limit import limiter
+from app.core.startup_checks import validate_production_settings
 from app.services.bootstrap import ensure_super_admin, init_database
 
 settings = get_settings()
@@ -16,6 +18,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    validate_production_settings()
     init_database()
     db = SessionLocal()
     try:
@@ -39,8 +42,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
-
-from app.routers.auth import limiter
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

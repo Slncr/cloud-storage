@@ -7,63 +7,45 @@ class ApiError extends Error {
   }
 }
 
-function getTokens() {
-  return {
-    access: localStorage.getItem('access_token'),
-    refresh: localStorage.getItem('refresh_token'),
-  };
-}
-
-function setTokens(access, refresh) {
-  localStorage.setItem('access_token', access);
-  localStorage.setItem('refresh_token', refresh);
-}
-
-function clearTokens() {
-  localStorage.removeItem('access_token');
-  localStorage.removeItem('refresh_token');
-}
+const defaultFetchOptions = {
+  credentials: 'include',
+};
 
 async function refreshAccessToken() {
-  const { refresh } = getTokens();
-  if (!refresh) return false;
-
   const res = await fetch(`${API_BASE}/auth/refresh`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: refresh }),
+    ...defaultFetchOptions,
   });
 
   if (!res.ok) {
-    clearTokens();
     return false;
   }
 
-  const data = await res.json();
-  setTokens(data.access_token, data.refresh_token);
   return true;
 }
 
 export async function request(path, options = {}) {
-  const { access } = getTokens();
   const headers = { ...options.headers };
-
-  if (access && !headers.Authorization) {
-    headers.Authorization = `Bearer ${access}`;
-  }
 
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
-  let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let res = await fetch(`${API_BASE}${path}`, {
+    ...defaultFetchOptions,
+    ...options,
+    headers,
+  });
 
-  if (res.status === 401 && access) {
+  const skipRefresh = ['/auth/login', '/auth/refresh'].includes(path);
+  if (res.status === 401 && !skipRefresh) {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
-      const { access: newAccess } = getTokens();
-      headers.Authorization = `Bearer ${newAccess}`;
-      res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      res = await fetch(`${API_BASE}${path}`, {
+        ...defaultFetchOptions,
+        ...options,
+        headers,
+      });
     }
   }
 
@@ -82,4 +64,4 @@ export async function request(path, options = {}) {
   return data;
 }
 
-export { ApiError, setTokens, clearTokens, getTokens };
+export { ApiError };

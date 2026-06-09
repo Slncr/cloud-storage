@@ -22,6 +22,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      APP_ENV: ${APP_ENV:-development}
       DATABASE_URL: postgresql://${POSTGRES_USER:-cloudstorage}:${POSTGRES_PASSWORD:-cloudstorage_secret}@db:5432/${POSTGRES_DB:-cloudstorage}
       SECRET_KEY: ${SECRET_KEY:-dev_secret_change_in_production}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
@@ -31,11 +32,16 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-admin}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-Admin123!}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-strict}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
+      ALLOW_BEARER_AUTH: ${ALLOW_BEARER_AUTH:-false}
     volumes:
       - uploads_data:/app/uploads
       - preview_cache:/app/preview_cache
     ports:
-      - "8002:8002"
+      - "127.0.0.1:8002:8002"
 
   frontend:
     build: ./frontend

@@ -26,6 +26,11 @@ def _migrate_schema() -> None:
         if "last_seen_at" not in user_columns:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ"))
+        if "token_version" not in user_columns:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER DEFAULT 0"))
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE users SET token_version = 0 WHERE token_version IS NULL"))
 
 
 def init_database() -> None:

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/authApi';
-import { getTokens } from '../api/httpClient';
+import { refreshAccessToken } from '../api/httpClient';
 
 export const AuthContext = createContext(null);
 
@@ -9,13 +9,6 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const loadUser = useCallback(async () => {
-    const { access } = getTokens();
-    if (!access) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
-
     try {
       const me = await authApi.getMe();
       setUser(me);
@@ -34,17 +27,26 @@ export function AuthProvider({ children }) {
     if (!user) return undefined;
 
     const sendHeartbeat = () => {
-      authApi.sendHeartbeat().catch(() => {});
+      authApi.sendHeartbeat().catch(() => {
+        authApi.getMe().then(setUser).catch(() => setUser(null));
+      });
     };
 
-    sendHeartbeat();
-    const intervalId = setInterval(sendHeartbeat, 60_000);
-    return () => clearInterval(intervalId);
+    const keepSessionAlive = () => {
+      refreshAccessToken().catch(() => {});
+    };
+
+    keepSessionAlive();
+    const refreshId = setInterval(keepSessionAlive, 20 * 60_000);
+    const heartbeatId = setInterval(sendHeartbeat, 5 * 60_000);
+    return () => {
+      clearInterval(refreshId);
+      clearInterval(heartbeatId);
+    };
   }, [user]);
 
   const login = useCallback(async (username, password) => {
-    await authApi.login(username, password);
-    const me = await authApi.getMe();
+    const me = await authApi.login(username, password);
     setUser(me);
     return me;
   }, []);

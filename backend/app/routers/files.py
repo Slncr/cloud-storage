@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, require_super_admin
+from app.core.rate_limit import limiter
 from app.database import get_db
 from app.models.activity_log import ActivityAction
 from app.schemas.file import FileResponse as FileSchema, FileUploadResponse
@@ -13,15 +14,22 @@ from app.services import audit_service, file_service, preview_service
 router = APIRouter(prefix="/files", tags=["files"])
 
 
+def _not_found() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+
 @router.get("/folder/{folder_id}", response_model=list[FileSchema])
 def list_files(folder_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     try:
         return file_service.list_folder_files(db, folder_id, current_user)
     except file_service.FileServiceError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        if str(e) == file_service.NOT_FOUND:
+            raise _not_found() from e
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/upload/{folder_id}", response_model=FileUploadResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/hour")
 async def upload_file(
     request: Request,
     folder_id: int,
@@ -42,10 +50,13 @@ async def upload_file(
         )
         return FileUploadResponse(file=record)
     except file_service.FileServiceError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        if str(e) == file_service.NOT_FOUND:
+            raise _not_found() from e
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{file_id}/download")
+@limiter.limit("60/minute")
 def download_file(
     request: Request,
     file_id: int,
@@ -69,11 +80,11 @@ def download_file(
             media_type=record.mime_type,
         )
     except file_service.FileServiceError as e:
-        status_code = status.HTTP_404_NOT_FOUND if "not found" in str(e).lower() else status.HTTP_403_FORBIDDEN
-        raise HTTPException(status_code=status_code, detail=str(e))
+        raise _not_found() from e
 
 
 @router.get("/{file_id}/preview")
+@limiter.limit("60/minute")
 def preview_file(
     request: Request,
     file_id: int,
@@ -104,19 +115,28 @@ def preview_file(
             filename=preview_name,
         )
     except file_service.FileServiceError as e:
-        status_code = status.HTTP_404_NOT_FOUND if "not found" in str(e).lower() else status.HTTP_403_FORBIDDEN
-        raise HTTPException(status_code=status_code, detail=str(e))
-    except preview_service.PreviewServiceError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+        raise _not_found() from e
+    except preview_service.PreviewServiceError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Preview unavailable")
 
 
 @router.delete("/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_file(
+    request: Request,
     file_id: int,
     db: Session = Depends(get_db),
-    _: object = Depends(require_super_admin),
+    current_user=Depends(require_super_admin),
 ):
     try:
-        file_service.delete_file(db, file_id)
+        record = file_service.delete_file(db, file_id)
+        audit_service.log_activity(
+            db,
+            ActivityAction.FILE_DELETE,
+            user=current_user,
+            resource_type="file",
+            resource_id=record.id,
+            resource_name=record.original_filename,
+            request=request,
+        )
     except file_service.FileServiceError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise _not_found() from e

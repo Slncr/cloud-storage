@@ -4,18 +4,29 @@ import './ActivityLogTable.css';
 const ACTION_LABELS = {
   login: 'Вход',
   login_failed: 'Неудачный вход',
+  logout: 'Выход',
   file_preview: 'Просмотр',
   file_download: 'Скачивание',
   file_upload: 'Загрузка',
+  file_delete: 'Удаление файла',
+  folder_create: 'Создание раздела',
+  folder_update: 'Изменение раздела',
+  folder_delete: 'Удаление раздела',
+  user_create: 'Создание пользователя',
+  user_update: 'Изменение пользователя',
+  user_delete: 'Удаление пользователя',
+  permission_change: 'Изменение доступа',
 };
 
 const ACTION_FILTERS = [
   { id: '', label: 'Все события' },
   { id: 'login', label: 'Входы' },
+  { id: 'logout', label: 'Выходы' },
   { id: 'login_failed', label: 'Неудачные входы' },
   { id: 'file_preview', label: 'Просмотры' },
   { id: 'file_download', label: 'Скачивания' },
   { id: 'file_upload', label: 'Загрузки' },
+  { id: 'permission_change', label: 'Доступ' },
 ];
 
 export default function ActivityLogTable({ logs, actionFilter, onFilterChange, loading }) {

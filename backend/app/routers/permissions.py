@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_super_admin
 from app.database import get_db
+from app.models.activity_log import ActivityAction
+from app.services import audit_service
 from app.schemas.permission import (
     FileAllowlistSync,
     FilePermissionCreate,
@@ -112,25 +114,47 @@ def delete_file_permission(
 
 @router.put("/folders/{folder_id}/allowlist", response_model=list[FolderPermissionResponse])
 def sync_folder_allowlist(
+    request: Request,
     folder_id: int,
     data: FolderAllowlistSync,
     db: Session = Depends(get_db),
-    _: object = Depends(require_super_admin),
+    current_user=Depends(require_super_admin),
 ):
     try:
-        return permission_service.sync_folder_allowlist(db, folder_id, data.enabled, data.users)
+        result = permission_service.sync_folder_allowlist(db, folder_id, data.enabled, data.users)
+        audit_service.log_activity(
+            db,
+            ActivityAction.PERMISSION_CHANGE,
+            user=current_user,
+            resource_type="folder",
+            resource_id=folder_id,
+            resource_name=f"allowlist:{'on' if data.enabled else 'off'}",
+            request=request,
+        )
+        return result
     except permission_service.PermissionServiceError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
 @router.put("/files/{file_id}/allowlist", response_model=list[FilePermissionResponse])
 def sync_file_allowlist(
+    request: Request,
     file_id: int,
     data: FileAllowlistSync,
     db: Session = Depends(get_db),
-    _: object = Depends(require_super_admin),
+    current_user=Depends(require_super_admin),
 ):
     try:
-        return permission_service.sync_file_allowlist(db, file_id, data.enabled, data.users)
+        result = permission_service.sync_file_allowlist(db, file_id, data.enabled, data.users)
+        audit_service.log_activity(
+            db,
+            ActivityAction.PERMISSION_CHANGE,
+            user=current_user,
+            resource_type="file",
+            resource_id=file_id,
+            resource_name=f"allowlist:{'on' if data.enabled else 'off'}",
+            request=request,
+        )
+        return result
     except permission_service.PermissionServiceError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

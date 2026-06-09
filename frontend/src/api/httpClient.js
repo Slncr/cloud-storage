@@ -7,65 +7,59 @@ class ApiError extends Error {
   }
 }
 
-function getTokens() {
-  return {
-    access: localStorage.getItem('access_token'),
-    refresh: localStorage.getItem('refresh_token'),
-  };
-}
+const defaultFetchOptions = {
+  credentials: 'include',
+};
 
-function setTokens(access, refresh) {
-  localStorage.setItem('access_token', access);
-  localStorage.setItem('refresh_token', refresh);
-}
-
-function clearTokens() {
-  localStorage.removeItem('access_token');
-  localStorage.removeItem('refresh_token');
-}
+let refreshPromise = null;
 
 async function refreshAccessToken() {
-  const { refresh } = getTokens();
-  if (!refresh) return false;
-
-  const res = await fetch(`${API_BASE}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: refresh }),
-  });
-
-  if (!res.ok) {
-    clearTokens();
-    return false;
+  if (refreshPromise) {
+    return refreshPromise;
   }
 
-  const data = await res.json();
-  setTokens(data.access_token, data.refresh_token);
-  return true;
+  refreshPromise = fetch(`${API_BASE}/auth/refresh`, {
+    method: 'POST',
+    ...defaultFetchOptions,
+  })
+    .then((res) => res.ok)
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
 }
 
-export async function request(path, options = {}) {
-  const { access } = getTokens();
+async function fetchWithAuth(path, options = {}) {
   const headers = { ...options.headers };
-
-  if (access && !headers.Authorization) {
-    headers.Authorization = `Bearer ${access}`;
-  }
 
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
-  let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let res = await fetch(`${API_BASE}${path}`, {
+    ...defaultFetchOptions,
+    ...options,
+    headers,
+  });
 
-  if (res.status === 401 && access) {
+  const skipRefresh = ['/auth/login', '/auth/refresh'].includes(path);
+  if (res.status === 401 && !skipRefresh) {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
-      const { access: newAccess } = getTokens();
-      headers.Authorization = `Bearer ${newAccess}`;
-      res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      res = await fetch(`${API_BASE}${path}`, {
+        ...defaultFetchOptions,
+        ...options,
+        headers,
+      });
     }
   }
+
+  return res;
+}
+
+export async function request(path, options = {}) {
+  const res = await fetchWithAuth(path, options);
 
   if (res.status === 204) return null;
 
@@ -82,4 +76,15 @@ export async function request(path, options = {}) {
   return data;
 }
 
-export { ApiError, setTokens, clearTokens, getTokens };
+export async function requestBlob(path, options = {}) {
+  const res = await fetchWithAuth(path, options);
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(data.detail || 'Request failed', res.status);
+  }
+
+  return res.blob();
+}
+
+export { ApiError, API_BASE, refreshAccessToken };

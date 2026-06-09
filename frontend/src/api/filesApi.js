@@ -1,26 +1,32 @@
-import { getTokens } from './httpClient';
-
-const API_BASE = '/api';
+import { API_BASE, refreshAccessToken, request, requestBlob } from './httpClient';
 
 export async function fetchFolderFiles(folderId) {
-  const { access } = getTokens();
-  const res = await fetch(`${API_BASE}/files/folder/${folderId}`, {
-    headers: { Authorization: `Bearer ${access}` },
-  });
-  if (!res.ok) throw new Error('Failed to fetch files');
-  return res.json();
+  return request(`/files/folder/${folderId}`);
 }
 
 export async function uploadFile(folderId, file) {
-  const { access } = getTokens();
   const formData = new FormData();
   formData.append('file', file);
 
   const res = await fetch(`${API_BASE}/files/upload/${folderId}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${access}` },
     body: formData,
+    credentials: 'include',
   });
+
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      const retry = await fetch(`${API_BASE}/files/upload/${folderId}`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      const retryData = await retry.json().catch(() => ({}));
+      if (!retry.ok) throw new Error(retryData.detail || 'Upload failed');
+      return retryData;
+    }
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail || 'Upload failed');
@@ -36,25 +42,11 @@ export function getPreviewUrl(fileId) {
 }
 
 export async function fetchFileBlob(fileId) {
-  const { access } = getTokens();
-  const res = await fetch(getPreviewUrl(fileId), {
-    headers: { Authorization: `Bearer ${access}` },
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || 'Не удалось загрузить файл');
-  }
-  return res.blob();
+  return requestBlob(`/files/${fileId}/preview`);
 }
 
 export async function downloadFile(fileId, filename) {
-  const { access } = getTokens();
-  const res = await fetch(getDownloadUrl(fileId), {
-    headers: { Authorization: `Bearer ${access}` },
-  });
-  if (!res.ok) throw new Error('Download failed');
-
-  const blob = await res.blob();
+  const blob = await requestBlob(`/files/${fileId}/download`);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -64,10 +56,5 @@ export async function downloadFile(fileId, filename) {
 }
 
 export async function deleteFile(fileId) {
-  const { access } = getTokens();
-  const res = await fetch(`${API_BASE}/files/${fileId}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${access}` },
-  });
-  if (!res.ok) throw new Error('Delete failed');
+  return request(`/files/${fileId}`, { method: 'DELETE' });
 }

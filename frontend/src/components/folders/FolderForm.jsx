@@ -4,7 +4,7 @@ import FolderTreeSelect from './FolderTreeSelect';
 import IconPicker from './IconPicker';
 import './FolderForm.css';
 
-export default function FolderForm({ initial, tree, onSubmit, onCancel }) {
+export default function FolderForm({ initial, tree, onSubmit, onCancel, onDelete }) {
   const [name, setName] = useState(initial?.name || '');
   const [description, setDescription] = useState(initial?.description || '');
   const [parentId, setParentId] = useState(initial?.parent_id ?? null);
@@ -59,12 +59,19 @@ export default function FolderForm({ initial, tree, onSubmit, onCancel }) {
       </div>
 
       <div className="folder-form__actions">
-        <Button type="button" variant="secondary" onClick={onCancel}>
-          Отмена
-        </Button>
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Сохранение...' : 'Сохранить'}
-        </Button>
+        {onDelete && (
+          <Button type="button" variant="danger" onClick={onDelete} className="folder-form__delete">
+            Удалить раздел
+          </Button>
+        )}
+        <div className="folder-form__actions-right">
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Отмена
+          </Button>
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Сохранение...' : 'Сохранить'}
+          </Button>
+        </div>
       </div>
     </form>
   );

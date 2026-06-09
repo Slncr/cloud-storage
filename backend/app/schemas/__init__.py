@@ -1,4 +1,4 @@
-from app.schemas.auth import LoginRequest, TokenResponse, RefreshRequest
+from app.schemas.auth import AuthResponse, LoginRequest, RefreshRequest
 from app.schemas.user import UserCreate, UserUpdate, UserResponse
 from app.schemas.folder import FolderCreate, FolderUpdate, FolderResponse, FolderTreeNode
 from app.schemas.file import FileResponse, FileUploadResponse
@@ -13,7 +13,7 @@ from app.schemas.permission import (
 
 __all__ = [
     "LoginRequest",
-    "TokenResponse",
+    "AuthResponse",
     "RefreshRequest",
     "UserCreate",
     "UserUpdate",

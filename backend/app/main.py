@@ -7,10 +7,12 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.config import get_settings
-from app.database import SessionLocal
-from app.routers import audit, auth, files, folders, permissions, users
+from app.core.middleware import OriginCheckMiddleware
 from app.core.rate_limit import limiter
 from app.core.startup_checks import validate_production_settings
+from app.database import SessionLocal
+from app.routers import audit, auth, files, folders, permissions, users
+from app.services import auth_service
 from app.services.bootstrap import ensure_super_admin, init_database
 
 settings = get_settings()
@@ -23,6 +25,7 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         ensure_super_admin(db)
+        auth_service.purge_expired_refresh_tokens(db)
     finally:
         db.close()
     yield
@@ -33,6 +36,9 @@ app = FastAPI(
     description="Secure cloud storage for legal documents with role-based access control",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
 )
 
 app.add_middleware(
@@ -42,6 +48,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+app.add_middleware(OriginCheckMiddleware)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

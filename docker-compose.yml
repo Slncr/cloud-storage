@@ -33,13 +33,15 @@ services:
       SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-admin}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-Admin123!}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-strict}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
+      ALLOW_BEARER_AUTH: ${ALLOW_BEARER_AUTH:-false}
     volumes:
       - uploads_data:/app/uploads
       - preview_cache:/app/preview_cache
     ports:
-      - "8002:8002"
+      - "127.0.0.1:8002:8002"
 
   frontend:
     build: ./frontend

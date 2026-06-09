@@ -31,9 +31,14 @@ def create_token_jti() -> str:
     return secrets.token_urlsafe(32)
 
 
-def create_access_token(subject: str) -> str:
+def create_access_token(subject: str, token_version: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
-    payload = {"sub": subject, "exp": expire, "type": TOKEN_TYPE_ACCESS}
+    payload = {
+        "sub": subject,
+        "exp": expire,
+        "type": TOKEN_TYPE_ACCESS,
+        "ver": token_version,
+    }
     return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
 
 

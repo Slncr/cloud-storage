@@ -28,6 +28,7 @@ export default function AdminPage() {
   const [error, setError] = useState('');
 
   const [userModal, setUserModal] = useState(null);
+  const [selectedFolder, setSelectedFolder] = useState(null);
   const [folderModal, setFolderModal] = useState(null);
   const [permTarget, setPermTarget] = useState({ type: 'folder', id: null, name: '' });
   const [permFolderFiles, setPermFolderFiles] = useState([]);
@@ -118,19 +119,28 @@ export default function AdminPage() {
   }
 
   async function handleUpdateFolder(data) {
-    await foldersApi.updateFolder(folderModal.id, data);
+    const folderId = folderModal.id;
+    await foldersApi.updateFolder(folderId, data);
     setFolderModal(null);
     await loadData();
+    setSelectedFolder((current) => (current?.id === folderId ? { ...current, ...data, id: folderId } : current));
   }
 
   async function handleDeleteFolder(folder) {
     if (!confirm(`Удалить раздел "${folder.name}" и всё содержимое?`)) return;
     try {
       await foldersApi.deleteFolder(folder.id);
+      setFolderModal(null);
+      setSelectedFolder(null);
       await loadData();
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function openFolderEditor() {
+    if (!selectedFolder) return;
+    setFolderModal({ mode: 'edit', ...selectedFolder });
   }
 
   async function handleSelectPermFolder(folder) {
@@ -177,15 +187,17 @@ export default function AdminPage() {
           <div className="admin-page__folders">
             <FolderTree
               tree={tree}
-              selectedId={folderModal?.id}
-              onSelect={(folder) => setFolderModal({ mode: 'edit', ...folder })}
+              selectedId={selectedFolder?.id}
+              onSelect={setSelectedFolder}
+              onOpen={openFolderEditor}
             />
-            {folderModal?.mode === 'edit' && (
+            {selectedFolder && (
               <div className="admin-page__folder-actions">
-                <Button variant="secondary" size="sm" onClick={() => setFolderModal({ mode: 'edit', ...folderModal })}>
+                <p className="admin-page__folder-selected">{selectedFolder.name}</p>
+                <Button variant="secondary" size="sm" onClick={openFolderEditor}>
                   Редактировать
                 </Button>
-                <Button variant="danger" size="sm" onClick={() => handleDeleteFolder(folderModal)}>
+                <Button variant="danger" size="sm" onClick={() => handleDeleteFolder(selectedFolder)}>
                   Удалить
                 </Button>
               </div>
@@ -267,6 +279,11 @@ export default function AdminPage() {
             tree={tree}
             onSubmit={folderModal.mode === 'create' ? handleCreateFolder : handleUpdateFolder}
             onCancel={() => setFolderModal(null)}
+            onDelete={
+              folderModal.mode === 'edit'
+                ? () => handleDeleteFolder(folderModal)
+                : undefined
+            }
           />
         </Modal>
       )}

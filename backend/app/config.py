@@ -9,7 +9,9 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "postgresql://cloudstorage:cloudstorage_secret@localhost:5432/cloudstorage"
     secret_key: str = "dev_secret_change_in_production"
-    access_token_expire_minutes: int = 30
+    access_token_expire_minutes: int = 15
+    trust_proxy_headers: bool = True
+    allow_bearer_auth: bool = False
     refresh_token_expire_days: int = 7
     max_upload_size_mb: int = 50
     allowed_extensions: str = "pdf,doc,docx,xls,xlsx,txt,rtf,odt,ods,png,jpg,jpeg"
@@ -21,7 +23,7 @@ class Settings(BaseSettings):
     preview_convert_timeout: int = 120
     online_timeout_minutes: int = 5
     cookie_secure: bool = False
-    cookie_samesite: str = "lax"
+    cookie_samesite: str = "strict"
     cookie_domain: str = ""
 
     @property

@@ -27,7 +27,7 @@ export default function LoginForm({ onSubmit }) {
     <form className="login-form" onSubmit={handleSubmit}>
       <div className="login-form__brand">
         <img src={logo} alt="Логотип" className="login-form__logo" />
-        <h1 className="login-form__title">Юридические документы</h1>
+        <h1 className="login-form__title">Документы</h1>
         <p className="login-form__subtitle">Безопасное облачное хранилище</p>
       </div>
 

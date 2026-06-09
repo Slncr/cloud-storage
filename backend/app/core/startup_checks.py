@@ -21,6 +21,8 @@ INSECURE_ADMIN_PASSWORDS = {
     "password",
 }
 
+ALLOWED_SAMESITE = {"lax", "strict", "none"}
+
 
 def validate_production_settings() -> None:
     settings = get_settings()
@@ -38,8 +40,14 @@ def validate_production_settings() -> None:
     if settings.superadmin_password in INSECURE_ADMIN_PASSWORDS:
         errors.append("SUPERADMIN_PASSWORD must be changed from the default value")
 
-    if not settings.cookie_secure:
-        errors.append("COOKIE_SECURE must be true in production (HTTPS required)")
+    if settings.cookie_samesite.lower() not in ALLOWED_SAMESITE:
+        errors.append("COOKIE_SAMESITE must be lax, strict, or none")
+
+    if settings.cookie_samesite.lower() == "none" and not settings.cookie_secure:
+        errors.append("COOKIE_SAMESITE=none requires COOKIE_SECURE=true")
+
+    if not settings.cors_origins_list:
+        errors.append("CORS_ORIGINS must list at least one allowed origin")
 
     if errors:
         raise RuntimeError("Unsafe production configuration:\n- " + "\n- ".join(errors))

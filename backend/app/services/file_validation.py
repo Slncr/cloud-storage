@@ -1,3 +1,5 @@
+import io
+import zipfile
 from pathlib import Path
 
 import filetype
@@ -6,7 +8,6 @@ from app.config import get_settings
 
 settings = get_settings()
 
-# Office Open XML and ODF containers are ZIP archives.
 ZIP_BASED_EXTENSIONS = {"docx", "xlsx", "odt", "ods"}
 
 EXTENSION_TO_DETECTED = {
@@ -21,6 +22,16 @@ EXTENSION_TO_DETECTED = {
     "odt": {"odt", "zip"},
     "ods": {"ods", "zip"},
 }
+
+OFFICE_ZIP_MARKERS = {
+    "docx": ("word/document.xml",),
+    "xlsx": ("xl/workbook.xml",),
+    "odt": ("content.xml", "mimetype"),
+    "ods": ("content.xml", "mimetype"),
+}
+
+MAX_ZIP_ENTRIES = 200
+MAX_ZIP_UNCOMPRESSED = 100 * 1024 * 1024
 
 
 class FileValidationError(Exception):
@@ -46,9 +57,10 @@ def validate_file_content(content: bytes, filename: str) -> None:
 
     allowed = EXTENSION_TO_DETECTED.get(ext, {ext})
     if kind.extension not in allowed:
-        raise FileValidationError(
-            f"File content ({kind.extension}) does not match extension .{ext}"
-        )
+        raise FileValidationError("File content does not match the declared extension")
+
+    if ext in ZIP_BASED_EXTENSIONS:
+        _validate_office_zip(content, ext)
 
 
 def _validate_text(content: bytes) -> None:
@@ -64,3 +76,21 @@ def _validate_text(content: bytes) -> None:
 def _validate_rtf(content: bytes) -> None:
     if not content.lstrip().startswith(b"{\\rtf"):
         raise FileValidationError("Invalid RTF file")
+
+
+def _validate_office_zip(content: bytes, ext: str) -> None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            if len(archive.namelist()) > MAX_ZIP_ENTRIES:
+                raise FileValidationError("Archive contains too many files")
+
+            uncompressed = sum(info.file_size for info in archive.infolist())
+            if uncompressed > MAX_ZIP_UNCOMPRESSED:
+                raise FileValidationError("Archive is too large")
+
+            names = set(archive.namelist())
+            required = OFFICE_ZIP_MARKERS.get(ext, ())
+            if required and not any(marker in names for marker in required):
+                raise FileValidationError(f"Invalid {ext.upper()} document structure")
+    except zipfile.BadZipFile as exc:
+        raise FileValidationError(f"Invalid {ext.upper()} document") from exc

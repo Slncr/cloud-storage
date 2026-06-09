@@ -68,18 +68,25 @@ def me(current_user=Depends(get_current_user)):
 
 
 @router.post("/heartbeat", status_code=status.HTTP_204_NO_CONTENT)
-def heartbeat(current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+@limiter.limit("120/minute")
+def heartbeat(
+    request: Request,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     audit_service.touch_user_activity(db, current_user)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
+    request: Request,
     response: Response,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
     refresh_token: str | None = Cookie(None, alias=REFRESH_COOKIE),
 ):
     auth_service.revoke_refresh_token(db, refresh_token)
-    auth_service.revoke_all_user_tokens(db, current_user)
+    auth_service.invalidate_user_sessions(db, current_user)
     audit_service.clear_user_activity(db, current_user)
+    audit_service.log_activity(db, ActivityAction.LOGOUT, user=current_user, request=request)
     clear_auth_cookies(response)

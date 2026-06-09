@@ -5,10 +5,16 @@ BACKUP_DIR="${BACKUP_DIR:-./backups}"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
 
-POSTGRES_USER="${POSTGRES_USER:-cloudstorage}"
-POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-cloudstorage_secret}"
-POSTGRES_DB="${POSTGRES_DB:-cloudstorage}"
+POSTGRES_USER="${POSTGRES_USER:?POSTGRES_USER is required}"
+POSTGRES_PASSWORD="${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+POSTGRES_DB="${POSTGRES_DB:?POSTGRES_DB is required}"
 POSTGRES_HOST="${POSTGRES_HOST:-db}"
+
+INSECURE_PASSWORDS="cloudstorage_secret postgres password"
+if echo "$INSECURE_PASSWORDS" | grep -qw "$POSTGRES_PASSWORD"; then
+  echo "Refusing to backup with a default database password" >&2
+  exit 1
+fi
 
 mkdir -p "$BACKUP_DIR"
 

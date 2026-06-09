@@ -11,20 +11,26 @@ const defaultFetchOptions = {
   credentials: 'include',
 };
 
-async function refreshAccessToken() {
-  const res = await fetch(`${API_BASE}/auth/refresh`, {
-    method: 'POST',
-    ...defaultFetchOptions,
-  });
+let refreshPromise = null;
 
-  if (!res.ok) {
-    return false;
+async function refreshAccessToken() {
+  if (refreshPromise) {
+    return refreshPromise;
   }
 
-  return true;
+  refreshPromise = fetch(`${API_BASE}/auth/refresh`, {
+    method: 'POST',
+    ...defaultFetchOptions,
+  })
+    .then((res) => res.ok)
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
 }
 
-export async function request(path, options = {}) {
+async function fetchWithAuth(path, options = {}) {
   const headers = { ...options.headers };
 
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
@@ -49,6 +55,12 @@ export async function request(path, options = {}) {
     }
   }
 
+  return res;
+}
+
+export async function request(path, options = {}) {
+  const res = await fetchWithAuth(path, options);
+
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => ({}));
@@ -64,4 +76,15 @@ export async function request(path, options = {}) {
   return data;
 }
 
-export { ApiError };
+export async function requestBlob(path, options = {}) {
+  const res = await fetchWithAuth(path, options);
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(data.detail || 'Request failed', res.status);
+  }
+
+  return res.blob();
+}
+
+export { ApiError, API_BASE, refreshAccessToken };

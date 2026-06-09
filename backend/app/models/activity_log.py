@@ -10,9 +10,18 @@ from app.database import Base
 class ActivityAction(str, enum.Enum):
     LOGIN = "login"
     LOGIN_FAILED = "login_failed"
+    LOGOUT = "logout"
     FILE_PREVIEW = "file_preview"
     FILE_DOWNLOAD = "file_download"
     FILE_UPLOAD = "file_upload"
+    FILE_DELETE = "file_delete"
+    FOLDER_CREATE = "folder_create"
+    FOLDER_UPDATE = "folder_update"
+    FOLDER_DELETE = "folder_delete"
+    USER_CREATE = "user_create"
+    USER_UPDATE = "user_update"
+    USER_DELETE = "user_delete"
+    PERMISSION_CHANGE = "permission_change"
 
 
 class ActivityLog(Base):

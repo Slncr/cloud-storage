@@ -34,7 +34,7 @@ export default function Header() {
       <Link to="/" className="header__brand">
         <img src={logo} alt="Логотип" className="header__logo" />
         <div className="header__brand-text">
-          <span className="header__title">Юр. Документы</span>
+          <span className="header__title">Документы</span>
           <span className="header__subtitle">Облачное хранилище</span>
         </div>
       </Link>

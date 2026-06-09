@@ -1,8 +1,4 @@
-import { request } from './httpClient';
-
-const API_BASE = '/api';
-
-const fetchOptions = { credentials: 'include' };
+import { API_BASE, refreshAccessToken, request, requestBlob } from './httpClient';
 
 export async function fetchFolderFiles(folderId) {
   return request(`/files/folder/${folderId}`);
@@ -15,8 +11,22 @@ export async function uploadFile(folderId, file) {
   const res = await fetch(`${API_BASE}/files/upload/${folderId}`, {
     method: 'POST',
     body: formData,
-    ...fetchOptions,
+    credentials: 'include',
   });
+
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      const retry = await fetch(`${API_BASE}/files/upload/${folderId}`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      const retryData = await retry.json().catch(() => ({}));
+      if (!retry.ok) throw new Error(retryData.detail || 'Upload failed');
+      return retryData;
+    }
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail || 'Upload failed');
@@ -32,19 +42,11 @@ export function getPreviewUrl(fileId) {
 }
 
 export async function fetchFileBlob(fileId) {
-  const res = await fetch(getPreviewUrl(fileId), fetchOptions);
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || 'Не удалось загрузить файл');
-  }
-  return res.blob();
+  return requestBlob(`/files/${fileId}/preview`);
 }
 
 export async function downloadFile(fileId, filename) {
-  const res = await fetch(getDownloadUrl(fileId), fetchOptions);
-  if (!res.ok) throw new Error('Download failed');
-
-  const blob = await res.blob();
+  const blob = await requestBlob(`/files/${fileId}/download`);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

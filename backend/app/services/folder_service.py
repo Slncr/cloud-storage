@@ -1,14 +1,20 @@
+import os
+
 from sqlalchemy.orm import Session
 
 from app.core.permissions import can_read_folder, is_super_admin
+from app.models.file import File
 from app.models.folder import Folder
 from app.models.folder_favorite import FolderFavorite
 from app.models.user import User
 from app.schemas.folder import VALID_FOLDER_ICONS, FolderCreate, FolderTreeNode, FolderUpdate
+from app.services import file_service, preview_service
 
 
 class FolderServiceError(Exception):
     pass
+
+NOT_FOUND = "Not found"
 
 
 def _validate_icon(icon: str) -> str:
@@ -38,6 +44,22 @@ def _would_create_cycle(db: Session, folder_id: int, new_parent_id: int | None) 
     return False
 
 
+def _delete_folder_files(db: Session, folder_id: int) -> None:
+    files = db.query(File).filter(File.folder_id == folder_id).all()
+    for file_record in files:
+        if os.path.isfile(file_record.storage_path):
+            os.remove(file_record.storage_path)
+        preview_service.remove_cached_preview(file_record.id)
+
+
+def _delete_folder_tree_storage(db: Session, folder_id: int) -> None:
+    child_folders = db.query(Folder).filter(Folder.parent_id == folder_id).all()
+    for child in child_folders:
+        _delete_folder_tree_storage(db, child.id)
+
+    _delete_folder_files(db, folder_id)
+
+
 def create_folder(db: Session, data: FolderCreate, created_by: User) -> Folder:
     if data.parent_id is not None:
         parent = db.query(Folder).filter(Folder.id == data.parent_id).first()
@@ -60,7 +82,7 @@ def create_folder(db: Session, data: FolderCreate, created_by: User) -> Folder:
 def update_folder(db: Session, folder_id: int, data: FolderUpdate) -> Folder:
     folder = db.query(Folder).filter(Folder.id == folder_id).first()
     if not folder:
-        raise FolderServiceError("Folder not found")
+        raise FolderServiceError(NOT_FOUND)
 
     if data.parent_id is not None and _would_create_cycle(db, folder_id, data.parent_id):
         raise FolderServiceError("Cannot move folder: would create a cycle")
@@ -84,12 +106,15 @@ def update_folder(db: Session, folder_id: int, data: FolderUpdate) -> Folder:
     return folder
 
 
-def delete_folder(db: Session, folder_id: int) -> None:
+def delete_folder(db: Session, folder_id: int) -> Folder:
     folder = db.query(Folder).filter(Folder.id == folder_id).first()
     if not folder:
-        raise FolderServiceError("Folder not found")
+        raise FolderServiceError(NOT_FOUND)
+
+    _delete_folder_tree_storage(db, folder_id)
     db.delete(folder)
     db.commit()
+    return folder
 
 
 def get_folder(db: Session, folder_id: int) -> Folder | None:
@@ -122,9 +147,9 @@ def list_favorite_folders(db: Session, user: User) -> list[Folder]:
 def add_favorite(db: Session, user: User, folder_id: int) -> None:
     folder = get_folder(db, folder_id)
     if not folder:
-        raise FolderServiceError("Folder not found")
+        raise FolderServiceError(NOT_FOUND)
     if not can_read_folder(db, user, folder_id):
-        raise FolderServiceError("No permission to access this folder")
+        raise FolderServiceError(NOT_FOUND)
 
     existing = (
         db.query(FolderFavorite)
@@ -145,7 +170,7 @@ def remove_favorite(db: Session, user: User, folder_id: int) -> None:
         .first()
     )
     if not favorite:
-        raise FolderServiceError("Favorite not found")
+        raise FolderServiceError(NOT_FOUND)
     db.delete(favorite)
     db.commit()
 
